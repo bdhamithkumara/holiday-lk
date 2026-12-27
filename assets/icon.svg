@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <title>HolidayLK: a calendar page with a full moon</title>
+  <defs><clipPath id="page"><rect x="8" y="14" width="112" height="106" rx="22"/></clipPath></defs>
+  <g clip-path="url(#page)">
+    <rect x="8" y="14" width="112" height="106" fill="#3a4fb0"/>
+    <rect x="8" y="14" width="112" height="28" fill="#f28c28"/>
+  </g>
+  <rect x="34" y="4" width="12" height="24" rx="6" fill="#ffe9b0" stroke="#3a4fb0" stroke-width="4"/>
+  <rect x="82" y="4" width="12" height="24" rx="6" fill="#ffe9b0" stroke="#3a4fb0" stroke-width="4"/>
+  <circle cx="64" cy="81" r="28" fill="#ffe08a"/>
+  <g fill="#f2c55c">
+    <circle cx="54" cy="73" r="6"/>
+    <circle cx="74" cy="88" r="7"/>
+    <circle cx="73" cy="68" r="3.5"/>
+  </g>
+</svg>
