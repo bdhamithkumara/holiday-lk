@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { dateInColombo, daysBetween, holidaysOn, nextHoliday, type Category, type Holiday } from "../src/index.ts";
+import { dateInColombo, daysBetween, holidayLabel, holidaysOn, nextHoliday, type Category, type Holiday } from "../src/index.ts";
 
 // Invented holidays.
 function holiday(id: string, date: string, categories: Category[], status: Holiday["status"] = "active"): Holiday {
@@ -44,6 +44,12 @@ test("nextHoliday includes today, crosses years and follows the chosen category"
   assert.equal(nextHoliday(holidays, "2100-01-01", "public")?.date, "2100-01-05");
   assert.equal(nextHoliday(holidays, "2100-01-01", "mercantile"), undefined);
   assert.equal(nextHoliday([], "2099-01-01", "bank"), undefined);
+});
+
+test("holidayLabel says who a special holiday covers", () => {
+  const storm = { ...holiday("Storm Day", "2099-11-28", ["public"]), special: { reason: "Storm", appliesTo: "Government offices" } };
+  assert.equal(holidayLabel(storm), "Storm Day (special: Government offices)");
+  assert.equal(holidayLabel(holidays[0]!), "later");
 });
 
 test("holidaysOn filters by category", () => {

@@ -1,4 +1,4 @@
-import { dateInColombo, nextHoliday } from "@holiday-lk/core";
+import { dateInColombo, holidayLabel, nextHoliday } from "@holiday-lk/core";
 import { holidays } from "@holiday-lk/data";
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -19,7 +19,7 @@ function Popup() {
       <h1>Next public holiday</h1>
       {next ? (
         <p>
-          {next.holidays.map((h) => h.names.en).join(", ")}, {next.date}
+          {next.holidays.map(holidayLabel).join(", ")}, {next.date}
         </p>
       ) : (
         <p>No holiday data yet.</p>

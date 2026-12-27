@@ -1,4 +1,4 @@
-import { dateInColombo, nextHoliday } from "@holiday-lk/core";
+import { dateInColombo, holidayLabel, nextHoliday } from "@holiday-lk/core";
 import { holidays } from "@holiday-lk/data";
 import * as vscode from "vscode";
 
@@ -11,7 +11,7 @@ export function activate(context: vscode.ExtensionContext): void {
   const refresh = () => {
     const next = nextHoliday(holidays, dateInColombo(), "public");
     if (next) {
-      item.text = `$(calendar) ${next.holidays.map((h) => h.names.en).join(", ")}`;
+      item.text = `$(calendar) ${next.holidays.map(holidayLabel).join(", ")}`;
       item.tooltip = `Next public holiday: ${next.date}`;
     } else {
       item.text = "$(calendar) HolidayLK";

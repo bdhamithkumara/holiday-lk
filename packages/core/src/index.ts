@@ -31,6 +31,11 @@ export function holidaysOn(holidays: readonly Holiday[], date: string, category:
   return holidays.filter((h) => h.status === "active" && h.date === date && h.categories[category] !== undefined);
 }
 
+/** The English name. A special holiday also says who it covers, because it may not be everyone. */
+export function holidayLabel({ names, special }: Holiday): string {
+  return special ? `${names.en} (special: ${special.appliesTo})` : names.en;
+}
+
 /** The next holiday on or after `from`, or undefined when the data has none. */
 export function nextHoliday(holidays: readonly Holiday[], from: string, category: Category): NextHoliday | undefined {
   let date: string | undefined;
