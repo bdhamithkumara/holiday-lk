@@ -7,6 +7,7 @@ export default defineConfig({
     name: "HolidayLK",
     description: "See the next Sri Lankan public holiday.",
     homepage_url: "https://github.com/bdhamithkumara/holiday-lk",
+    permissions: ["storage"],
     ...(browser === "firefox" && {
       browser_specific_settings: {
         gecko: {
