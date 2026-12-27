@@ -8,7 +8,10 @@
   "repository": { "type": "git", "url": "git+https://github.com/bdhamithkumara/holiday-lk.git", "directory": "packages/core" },
   "type": "module",
   "sideEffects": false,
-  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+    "./online": { "types": "./dist/online.d.ts", "default": "./dist/online.js" }
+  },
   "types": "./dist/index.d.ts",
   "files": ["dist"],
   "publishConfig": { "access": "public" },

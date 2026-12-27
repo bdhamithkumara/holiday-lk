@@ -1,0 +1,93 @@
+import type { Holiday } from "@holiday-lk/data";
+
+export const DATA_URL = "https://bdhamithkumara.github.io/holiday-lk-data/v1/holidays.json";
+
+const CHECK_EVERY_MS = 6 * 60 * 60 * 1000;
+const TIMEOUT_MS = 10_000;
+
+export interface HolidaySet {
+  years: readonly number[];
+  holidays: readonly Holiday[];
+}
+
+/** What an app keeps between runs. */
+export interface SavedHolidays extends HolidaySet {
+  appVersion: string;
+  /** Time of the last successful check, or 0. */
+  checkedAt: number;
+}
+
+type Fields = Record<string, unknown>;
+const isObject = (v: unknown): v is Fields => typeof v === "object" && v !== null && !Array.isArray(v);
+const isText = (v: unknown): v is string => typeof v === "string" && v.length > 0 && v.length <= 200;
+const isYears = (v: unknown): v is number[] => Array.isArray(v) && v.every((y) => Number.isInteger(y));
+
+function isDate(v: unknown): v is string {
+  if (typeof v !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
+  const date = new Date(`${v}T00:00:00Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === v;
+}
+
+function isHoliday(v: unknown): v is Holiday {
+  if (!isObject(v) || !isObject(v.names) || !isObject(v.categories)) return false;
+  const { names, categories, special } = v;
+  return (
+    isText(v.id) &&
+    isDate(v.date) &&
+    [names.en, names.si, names.ta].every(isText) &&
+    typeof v.poya === "boolean" &&
+    v.status === "active" &&
+    Object.values(categories).every(isText) &&
+    (special === undefined || (isObject(special) && isText(special.reason) && isText(special.appliesTo)))
+  );
+}
+
+/** Every year must have holidays, and every holiday must belong to a listed year. */
+function readSet(v: Fields): HolidaySet | undefined {
+  const { years, holidays } = v;
+  if (!isYears(years) || !Array.isArray(holidays) || !holidays.every(isHoliday)) return undefined;
+  const found = new Set(holidays.map((h) => yearOf(h)));
+  if (found.size !== years.length || !years.every((y) => found.has(y))) return undefined;
+  return { years, holidays };
+}
+
+const yearOf = (h: Holiday) => Number(h.date.slice(0, 4));
+
+/** Returns the saved holidays, or the built-in ones when nothing usable was saved by this app version. */
+export function restore(saved: unknown, builtIn: HolidaySet, appVersion: string): SavedHolidays {
+  if (isObject(saved) && saved.appVersion === appVersion && typeof saved.checkedAt === "number") {
+    const set = readSet(saved);
+    if (set) return { ...set, appVersion, checkedAt: saved.checkedAt };
+  }
+  return { years: builtIn.years, holidays: builtIn.holidays, appVersion, checkedAt: 0 };
+}
+
+/** Replaces each year that a second person has checked. Other years stay as they are. */
+export function merge(current: SavedHolidays, online: unknown, now: number): SavedHolidays | undefined {
+  if (!isObject(online) || online.schemaVersion !== 1 || !isYears(online.uncheckedYears)) return undefined;
+  const set = readSet(online);
+  if (!set) return undefined;
+  const unchecked = new Set(online.uncheckedYears);
+  const replaced = new Set(set.years.filter((y) => !unchecked.has(y)));
+  return {
+    appVersion: current.appVersion,
+    checkedAt: now,
+    years: [...new Set([...current.years, ...replaced])].sort((a, b) => a - b),
+    holidays: [
+      ...current.holidays.filter((h) => !replaced.has(yearOf(h))),
+      ...set.holidays.filter((h) => replaced.has(yearOf(h))),
+    ],
+  };
+}
+
+/** Checks online when the last check is old. Returns undefined when there is nothing new to save. */
+export async function update(current: SavedHolidays, now = Date.now()): Promise<SavedHolidays | undefined> {
+  const age = now - current.checkedAt;
+  if (age >= 0 && age < CHECK_EVERY_MS) return undefined;
+  try {
+    const response = await fetch(DATA_URL, { cache: "no-cache", credentials: "omit", signal: AbortSignal.timeout(TIMEOUT_MS) });
+    return response.ok ? merge(current, await response.json(), now) : undefined;
+  } catch {
+    return undefined; // Offline or a broken file: keep the current holidays and try again later.
+  }
+}
