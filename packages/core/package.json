@@ -1,0 +1,18 @@
+{
+  "name": "@holiday-lk/core",
+  "version": "0.0.1",
+  "description": "Date logic for Sri Lankan holidays, shared by every HolidayLK app.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
+  "types": "./dist/index.d.ts",
+  "files": ["dist"],
+  "publishConfig": { "access": "public" },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "test": "node --test \"test/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": { "@holiday-lk/data": "^0.0.1" }
+}
