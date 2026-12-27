@@ -21,7 +21,7 @@ jobs:
           repository: ${{ github.repository_owner }}/holiday-lk-data
           path: holiday-lk-data
           # Update this commit when the apps should use newer data.
-          ref: 8c871dcdf4efb2afe500318db7d0f9f9cf226c96
+          ref: 8ca7745a4f71c111e1d3d02d0d50a6d17029322b
       - uses: pnpm/action-setup@v4
         with:
           package_json_file: holiday-lk/package.json
