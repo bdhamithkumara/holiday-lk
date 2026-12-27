@@ -1,0 +1,41 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: holiday-lk
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: holiday-lk
+      # Needed until @holiday-lk/data is on npm.
+      - uses: actions/checkout@v5
+        with:
+          repository: ${{ github.repository_owner }}/holiday-lk-data
+          path: holiday-lk-data
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: holiday-lk/package.json
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: "*/pnpm-lock.yaml"
+      - run: pnpm install --frozen-lockfile && pnpm build
+        working-directory: holiday-lk-data
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: store-packages
+          path: holiday-lk/release/
+          if-no-files-found: error
