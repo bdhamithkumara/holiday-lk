@@ -1,0 +1,25 @@
+{
+  "name": "holiday-lk",
+  "displayName": "HolidayLK",
+  "description": "See the next Sri Lankan public holiday in the status bar.",
+  "version": "0.0.1",
+  "publisher": "holiday-lk",
+  "private": true,
+  "license": "MIT",
+  "engines": { "vscode": "^1.100.0" },
+  "categories": ["Other"],
+  "main": "./dist/extension.cjs",
+  "activationEvents": ["onStartupFinished"],
+  "scripts": {
+    "build": "esbuild src/extension.ts --bundle --platform=node --target=node20 --format=cjs --external:vscode --outfile=dist/extension.cjs",
+    "typecheck": "tsc --noEmit",
+    "package": "pnpm run build && vsce package --no-dependencies --allow-missing-repository"
+  },
+  "devDependencies": {
+    "@holiday-lk/core": "workspace:*",
+    "@holiday-lk/data": "^0.0.1",
+    "@types/vscode": "~1.100.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2"
+  }
+}
