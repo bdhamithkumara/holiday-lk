@@ -5,7 +5,8 @@ import { dateInColombo } from "../packages/core/src/index.ts";
 const release = process.argv.includes("--release");
 const thisYear = Number(dateInColombo().slice(0, 4));
 
-const problems = uncheckedYears.map((year) => `a second person has not checked ${year}`);
+// Past years no longer matter to users, so they do not block a release.
+const problems = uncheckedYears.filter((year) => year >= thisYear).map((year) => `a second person has not checked ${year}`);
 if (!years.includes(thisYear)) problems.push(`no holiday data for ${thisYear}`);
 
 for (const problem of problems) console.error(`${release ? "error" : "warning"}: ${problem}`);

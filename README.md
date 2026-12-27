@@ -36,7 +36,7 @@ pnpm package:release   # check the data, run all tests, then build
 
 ## Store packages
 
-Use `pnpm package:release` for anything you upload to a store. It stops if this year has no holidays or a second person has not checked the data.
+Use `pnpm package:release` for anything you upload to a store. It stops if this year has no holidays or a second person has not checked the current and later years.
 
 Put shared logic in `packages/core`. Apps only display it, so one change reaches every format.
 
