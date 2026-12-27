@@ -34,6 +34,13 @@ pnpm package           # build every store package into release/
 pnpm package:release   # check the data, run all tests, then build
 ```
 
+## Online updates
+
+The apps download `holidays.json` from the data repository's GitHub Pages site, at most every six hours. The address is in `packages/core/src/online.ts`.
+
+- Only years that a second person has checked are used.
+- If the file is broken or there is no internet, the apps keep the saved or built-in holidays.
+
 ## Store packages
 
 Use `pnpm package:release` for anything you upload to a store. It stops if this year has no holidays or a second person has not checked the current and later years.
