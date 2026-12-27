@@ -1,0 +1,45 @@
+# holiday-lk
+
+The HolidayLK apps and the date logic they share. Holiday dates live in the `holiday-lk-data` repository.
+
+| Folder | What it is |
+|---|---|
+| `packages/core` | `@holiday-lk/core`: date logic, no browser or VS Code code |
+| `apps/browser` | Extension for Chrome, Edge, Opera and Firefox |
+| `apps/vscode` | Extension for VS Code |
+
+## Setup
+
+Clone both repositories side by side:
+
+```text
+some-folder/
+  holiday-lk/
+  holiday-lk-data/
+```
+
+```sh
+cd holiday-lk-data && pnpm install && pnpm build
+cd ../holiday-lk && pnpm install
+```
+
+## Commands
+
+```sh
+pnpm test
+pnpm typecheck
+pnpm package   # build every store package into release/
+```
+
+## Store packages
+
+Put shared logic in `packages/core`. Apps only display it, so one change reaches every format.
+
+| File in `release/` | Upload to |
+|---|---|
+| `holiday-lk-<version>-chrome-edge-opera.zip` | Chrome Web Store, Edge Add-ons, Opera Add-ons |
+| `holiday-lk-<version>-firefox.zip` | Firefox Add-ons (Mozilla signs it and returns an `.xpi`) |
+| `holiday-lk-<version>-firefox-sources.zip` | Firefox Add-ons, when asked for source code |
+| `holiday-lk-<version>.vsix` | VS Code Marketplace, Open VSX |
+
+Mozilla must be able to rebuild the add-on from the source file, so publish `@holiday-lk/data` to npm and remove the `overrides` entry in `pnpm-workspace.yaml` before submitting to Firefox.
