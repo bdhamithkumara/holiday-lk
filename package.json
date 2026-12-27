@@ -1,0 +1,17 @@
+{
+  "name": "holiday-lk-workspace",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.34.9",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "build": "pnpm -r run build",
+    "test": "pnpm -r run test",
+    "typecheck": "pnpm --filter @holiday-lk/core run build && pnpm -r run typecheck",
+    "package": "pnpm --filter @holiday-lk/core run build && pnpm --filter \"./apps/*\" run package && node scripts/collect.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^7.1.2"
+  }
+}

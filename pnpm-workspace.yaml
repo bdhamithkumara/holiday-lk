@@ -1,0 +1,10 @@
+packages:
+  - packages/*
+  - apps/*
+
+# Uses the data repo cloned next to this one. Remove once @holiday-lk/data is on npm.
+overrides:
+  "@holiday-lk/data": link:../holiday-lk-data
+
+onlyBuiltDependencies:
+  - esbuild
