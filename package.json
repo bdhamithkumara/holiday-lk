@@ -9,9 +9,10 @@
     "test": "pnpm -r run test",
     "typecheck": "pnpm --filter @holiday-lk/core run build && pnpm -r run typecheck",
     "package": "pnpm --filter @holiday-lk/core run build && pnpm --filter \"./apps/*\" run package && node scripts/collect.ts && node scripts/check-data.ts",
-    "package:release": "node scripts/check-data.ts --release && pnpm run package"
+    "package:release": "node scripts/check-data.ts --release && pnpm run typecheck && pnpm run test && pnpm run package"
   },
   "devDependencies": {
+    "@holiday-lk/data": "^0.0.1",
     "@types/node": "^22.0.0",
     "typescript": "^7.1.2"
   }

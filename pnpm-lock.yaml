@@ -11,6 +11,9 @@ importers:
 
   .:
     devDependencies:
+      '@holiday-lk/data':
+        specifier: link:../holiday-lk-data
+        version: link:../holiday-lk-data
       '@types/node':
         specifier: ^22.0.0
         version: 22.20.8
