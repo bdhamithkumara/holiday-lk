@@ -1,6 +1,6 @@
 # holiday-lk
 
-The HolidayLK apps and the date logic they share. Holiday dates live in the `holiday-lk-data` repository.
+The HolidayLK apps and the date logic they share. Holiday dates live in the [holiday-lk-data](https://github.com/bdhamithkumara/holiday-lk-data) repository.
 
 | Folder | What it is |
 |---|---|
@@ -19,6 +19,8 @@ some-folder/
 ```
 
 ```sh
+git clone https://github.com/bdhamithkumara/holiday-lk-data.git
+git clone https://github.com/bdhamithkumara/holiday-lk.git
 cd holiday-lk-data && pnpm install && pnpm build
 cd ../holiday-lk && pnpm install
 ```

@@ -6,6 +6,7 @@ export default defineConfig({
   manifest: ({ browser }) => ({
     name: "HolidayLK",
     description: "See the next Sri Lankan public holiday.",
+    homepage_url: "https://github.com/bdhamithkumara/holiday-lk",
     ...(browser === "firefox" && {
       browser_specific_settings: {
         gecko: {
