@@ -8,7 +8,8 @@
     "build": "pnpm -r run build",
     "test": "pnpm -r run test",
     "typecheck": "pnpm --filter @holiday-lk/core run build && pnpm -r run typecheck",
-    "package": "pnpm --filter @holiday-lk/core run build && pnpm --filter \"./apps/*\" run package && node scripts/collect.ts"
+    "package": "pnpm --filter @holiday-lk/core run build && pnpm --filter \"./apps/*\" run package && node scripts/collect.ts && node scripts/check-data.ts",
+    "package:release": "node scripts/check-data.ts --release && pnpm run package"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

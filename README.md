@@ -28,10 +28,13 @@ cd ../holiday-lk && pnpm install
 ```sh
 pnpm test
 pnpm typecheck
-pnpm package   # build every store package into release/
+pnpm package           # build every store package into release/
+pnpm package:release   # the same, but stops if this year has no holiday data
 ```
 
 ## Store packages
+
+Use `pnpm package:release` for anything you upload to a store.
 
 Put shared logic in `packages/core`. Apps only display it, so one change reaches every format.
 
