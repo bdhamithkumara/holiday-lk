@@ -18,9 +18,9 @@ export function LongWeekends({ holidays, today, showLeave, onShowLeave }: Props)
         <input type="checkbox" checked={showLeave} onChange={(event) => onShowLeave(event.target.checked)} /> Show ideas with leave
       </label>
       {breaks.length === 0 ? (
-        <p className="break-list">No coming long weekends in the data yet.</p>
+        <p className="card break-list">No coming long weekends in the data yet.</p>
       ) : (
-        <div className="break-list" tabIndex={0} role="region" aria-label="Long weekends">
+        <div className="card break-list" tabIndex={0} role="region" aria-label="Long weekends">
           <table>
             <thead>
               <tr>

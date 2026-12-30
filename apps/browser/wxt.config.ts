@@ -8,6 +8,8 @@ export default defineConfig({
     description: "A simple Sri Lankan calendar with Poya days and public holidays.",
     homepage_url: "https://github.com/bdhamithkumara/holiday-lk",
     permissions: ["storage"],
+    // The popup styles need light-dark().
+    ...(browser !== "firefox" && { minimum_chrome_version: "123" }),
     ...(browser === "firefox" && {
       browser_specific_settings: {
         gecko: {

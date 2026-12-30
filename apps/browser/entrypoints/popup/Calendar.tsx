@@ -31,7 +31,7 @@ export function MonthView(props: Props & { month: number }) {
   const prefix = `${year}-${String(month).padStart(2, "0")}-`;
   const inMonth = holidays.filter((h) => isShown(h) && h.date.startsWith(prefix)).sort((a, b) => a.date.localeCompare(b.date));
   return (
-    <div className="month">
+    <div className="card month-view">
       <Month {...props} />
       <ul>
         {inMonth.map((h) => (
@@ -47,7 +47,7 @@ export function MonthView(props: Props & { month: number }) {
 
 function Month({ year, month, weekStart, today, holidays }: Props & { month: number }) {
   return (
-    <table>
+    <table className="card">
       <caption>{MONTHS[month - 1]}</caption>
       <thead>
         <tr>

@@ -2,24 +2,60 @@
 :root {
   color-scheme: light dark;
   font: 12px/1.4 system-ui, sans-serif;
+
+  --page: color-mix(in srgb, var(--accent) 7%, light-dark(#fff, #121317));
+  --card: light-dark(#fff, #1e2026);
+  --text: light-dark(#1d2129, #eceef2);
+  --muted: light-dark(#5c6370, #a6acb8);
+  --line: light-dark(#e4e6eb, #343842);
+  --mark: #ffd400;
+}
+
+:root[data-mode="light"] {
+  color-scheme: light;
+}
+
+:root[data-mode="dark"] {
+  color-scheme: dark;
+}
+
+/* --bar is the top bar with white text. --accent is used on cards. */
+:root,
+[data-colour="blue"] {
+  --bar: #1a5fb4;
+  --accent: light-dark(#1a5fb4, #8ab8f5);
+}
+
+[data-colour="green"] {
+  --bar: #1f7350;
+  --accent: light-dark(#1f7350, #7fd1a8);
+}
+
+[data-colour="pink"] {
+  --bar: #b32662;
+  --accent: light-dark(#b32662, #f59ac0);
+}
+
+[data-colour="purple"] {
+  --bar: #6941b8;
+  --accent: light-dark(#6941b8, #c0a6f7);
 }
 
 body {
   margin: 0;
+  background: var(--page);
+  color: var(--text);
 }
 
 main {
   box-sizing: border-box;
-  width: 740px;
-  padding: 10px 16px;
-}
-
-main.month {
-  width: 400px;
-}
-
-main.breaks {
   width: 780px;
+  padding-bottom: 12px;
+}
+
+main.month,
+main.settings {
+  width: 420px;
 }
 
 h1,
@@ -28,14 +64,36 @@ p {
 }
 
 h1 {
-  font-size: 16px;
+  font-size: 18px;
 }
 
 button,
 select {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--text);
   font: inherit;
+  cursor: pointer;
 }
 
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.card {
+  border-radius: 10px;
+  background: var(--card);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 14%);
+}
+
+/* First question */
 .welcome {
   display: grid;
   gap: 8px;
@@ -44,77 +102,135 @@ select {
 }
 
 .welcome button {
-  padding: 6px;
+  padding: 8px;
+  font-size: 14px;
 }
 
-header,
-.toolbar,
-footer {
+.welcome button:hover {
+  border-color: var(--accent);
+}
+
+/* Top bar */
+header {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  justify-content: space-between;
+  gap: 6px 12px;
+  padding: 8px 14px;
+  background: var(--bar);
+  color: #fff;
+  font-size: 13px;
 }
 
-.next {
-  flex: 1;
-  min-width: 0;
-  font-size: 14px;
+header p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 10px;
+}
+
+header strong {
+  font-size: 18px;
+}
+
+header :focus-visible {
+  outline-color: #fff;
+}
+
+.switch {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 9px;
+  background: light-dark(rgb(0 0 0 / 8%), rgb(255 255 255 / 10%));
+}
+
+.switch button {
+  padding: 3px 10px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+}
+
+.switch button[aria-pressed="true"] {
+  background: var(--card);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+header .switch {
+  background: rgb(0 0 0 / 22%);
+}
+
+header .switch button {
+  color: #fff;
+}
+
+header .switch button[aria-pressed="true"] {
+  background: #fff;
+  color: var(--bar);
+}
+
+/* Calendar */
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+}
+
+.toolbar .switch {
+  margin-left: auto;
+}
+
+.arrow {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.legend {
+  display: flex;
+  gap: 16px;
+  margin-left: 16px;
+  color: var(--muted);
 }
 
 .months {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 6px 20px;
-  margin: 8px 0;
-}
-
-div.month {
-  margin: 12px 0;
-  font-size: 15px;
-}
-
-/* The heading above already shows the month. */
-.month caption {
-  display: none;
-}
-
-.month table {
-  width: 100%;
-}
-
-.month td {
-  padding: 2px 0;
-}
-
-.month td .day {
-  width: 36px;
-  height: 36px;
-  line-height: 36px;
-}
-
-.month td .holiday {
-  height: 28px;
-  margin: 4px 0;
-  border-radius: 3px;
-  line-height: 28px;
-}
-
-.month ul {
-  margin: 10px 0 0;
-  padding: 0;
-  font-size: 14px;
-  list-style: none;
+  gap: 8px;
+  padding: 0 14px;
 }
 
 table {
-  align-self: start;
   border-collapse: collapse;
   table-layout: fixed;
 }
 
-caption {
+.months table {
+  align-self: stretch;
+  display: block;
+  padding: 4px 8px 5px;
+}
+
+.months caption {
+  display: block;
+  color: var(--accent);
   font-weight: 600;
+}
+
+.months thead,
+.months tbody {
+  display: block;
+}
+
+.months tr {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
 }
 
 th,
@@ -124,63 +240,121 @@ td {
 }
 
 th {
+  color: var(--muted);
   font-weight: 400;
-  opacity: 0.7;
+}
+
+.months th {
+  font-size: 11px;
+  line-height: 14px;
+}
+
+.months td {
+  height: 19px;
 }
 
 .day {
   position: relative;
   display: inline-block;
   box-sizing: border-box;
-  width: 21px;
-  height: 21px;
+  width: 19px;
+  height: 19px;
   border-radius: 50%;
   font-style: normal;
-  line-height: 21px;
+  line-height: 19px;
   text-align: center;
   vertical-align: middle;
 }
 
-.poya {
-  background: #ffd400;
+.poya,
+.holiday {
+  background: var(--mark);
   color: #000;
 }
 
 .holiday {
-  height: 17px;
+  width: 21px;
+  height: 15px;
   margin: 2px 0;
-  border-radius: 2px;
-  background: #ffd400;
-  color: #000;
-  line-height: 17px;
+  border-radius: 3px;
+  line-height: 15px;
 }
 
 .today {
-  outline: 2px solid light-dark(#1565c0, #90caf9);
-}
-
-.toolbar {
-  margin-top: 6px;
-}
-
-.toolbar .switch {
-  margin-left: 12px;
-}
-
-.toolbar label {
-  margin-left: auto;
-}
-
-button[aria-pressed="true"] {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
   font-weight: 700;
-  text-decoration: underline;
+}
+
+/* One month */
+.month-view {
+  margin: 0 14px 10px;
+  padding: 10px;
+  font-size: 15px;
+}
+
+.month-view table {
+  width: 100%;
+  box-shadow: none;
+}
+
+/* The heading above already shows the month. */
+.month-view caption {
+  display: none;
+}
+
+.month-view td {
+  padding: 2px 0;
+}
+
+.month-view .day {
+  width: 36px;
+  height: 36px;
+  line-height: 36px;
+}
+
+.month-view .holiday {
+  height: 28px;
+  margin: 4px 0;
+  border-radius: 5px;
+  line-height: 28px;
+}
+
+.month-view ul {
+  margin: 8px 0 0;
+  padding: 8px 6px 0;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  list-style: none;
+}
+
+.month-view ul:empty {
+  display: none;
+}
+
+.month-view small {
+  color: var(--muted);
+}
+
+/* Long weekends */
+.leave-choice,
+.note {
+  display: block;
+  margin: 10px 14px;
+  font-size: 14px;
+}
+
+.note {
+  margin-bottom: 0;
+  color: var(--muted);
 }
 
 .break-list {
-  max-height: 470px;
-  margin: 8px 0;
-  font-size: 15px;
+  max-height: 440px;
+  margin: 0 14px;
+  padding: 4px 14px;
   overflow-y: auto;
+  font-size: 15px;
 }
 
 .break-list table {
@@ -190,16 +364,20 @@ button[aria-pressed="true"] {
 
 .break-list th,
 .break-list td {
-  padding: 5px 12px 5px 0;
-  border-bottom: 1px solid light-dark(#ddd, #444);
+  padding: 6px 12px 6px 0;
+  border-bottom: 1px solid var(--line);
   text-align: left;
   vertical-align: top;
 }
 
+.break-list tr:last-child td {
+  border-bottom: 0;
+}
+
 .break-list small {
   display: block;
+  color: var(--muted);
   font-size: 14px;
-  opacity: 0.8;
 }
 
 /* Keep dates on one line. The holiday names can wrap. */
@@ -207,18 +385,56 @@ button[aria-pressed="true"] {
   white-space: nowrap;
 }
 
-.leave-choice {
-  display: block;
-  margin-top: 8px;
-}
-
-.leave-choice,
-.note {
+/* Settings */
+.card.settings {
+  display: grid;
+  gap: 16px;
+  margin: 14px 14px 2px;
+  padding: 14px;
   font-size: 14px;
 }
 
-footer {
-  gap: 20px;
+fieldset {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  margin-bottom: 6px;
+  padding: 0;
+  font-weight: 600;
+}
+
+fieldset label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+input {
+  accent-color: var(--accent);
+}
+
+.swatch {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--bar);
+}
+
+.week-start {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 600;
+}
+
+.week-start select {
+  padding: 5px 8px;
 }
 
 /* Read by screen readers only. */
