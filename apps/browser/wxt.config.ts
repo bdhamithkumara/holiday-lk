@@ -5,7 +5,7 @@ export default defineConfig({
   manifestVersion: 3,
   manifest: ({ browser }) => ({
     name: "HolidayLK",
-    description: "See the next Sri Lankan public holiday.",
+    description: "A simple Sri Lankan calendar with Poya days and public holidays.",
     homepage_url: "https://github.com/bdhamithkumara/holiday-lk",
     permissions: ["storage"],
     ...(browser === "firefox" && {

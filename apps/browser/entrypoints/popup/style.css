@@ -1,22 +1,231 @@
+/* Browsers limit a popup to 800 x 600 pixels, so the whole year must fit in that. */
 :root {
   color-scheme: light dark;
-  font: 14px/1.5 system-ui, sans-serif;
+  font: 12px/1.4 system-ui, sans-serif;
 }
 
 body {
   margin: 0;
-  width: 280px;
 }
 
 main {
-  padding: 16px;
+  box-sizing: border-box;
+  width: 740px;
+  padding: 10px 16px;
+}
+
+main.month {
+  width: 400px;
+}
+
+main.breaks {
+  width: 780px;
+}
+
+h1,
+p {
+  margin: 0;
 }
 
 h1 {
-  margin: 0 0 8px;
   font-size: 16px;
 }
 
-p {
-  margin: 0;
+button,
+select {
+  font: inherit;
+}
+
+.welcome {
+  display: grid;
+  gap: 8px;
+  width: 300px;
+  padding: 16px;
+}
+
+.welcome button {
+  padding: 6px;
+}
+
+header,
+.toolbar,
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.next {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+}
+
+.months {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px 20px;
+  margin: 8px 0;
+}
+
+div.month {
+  margin: 12px 0;
+  font-size: 15px;
+}
+
+/* The heading above already shows the month. */
+.month caption {
+  display: none;
+}
+
+.month table {
+  width: 100%;
+}
+
+.month td {
+  padding: 2px 0;
+}
+
+.month td .day {
+  width: 36px;
+  height: 36px;
+  line-height: 36px;
+}
+
+.month td .holiday {
+  height: 28px;
+  margin: 4px 0;
+  border-radius: 3px;
+  line-height: 28px;
+}
+
+.month ul {
+  margin: 10px 0 0;
+  padding: 0;
+  font-size: 14px;
+  list-style: none;
+}
+
+table {
+  align-self: start;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+caption {
+  font-weight: 600;
+}
+
+th,
+td {
+  padding: 0;
+  text-align: center;
+}
+
+th {
+  font-weight: 400;
+  opacity: 0.7;
+}
+
+.day {
+  position: relative;
+  display: inline-block;
+  box-sizing: border-box;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  font-style: normal;
+  line-height: 21px;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.poya {
+  background: #ffd400;
+  color: #000;
+}
+
+.holiday {
+  height: 17px;
+  margin: 2px 0;
+  border-radius: 2px;
+  background: #ffd400;
+  color: #000;
+  line-height: 17px;
+}
+
+.today {
+  outline: 2px solid light-dark(#1565c0, #90caf9);
+}
+
+.toolbar {
+  margin-top: 6px;
+}
+
+.toolbar .switch {
+  margin-left: 12px;
+}
+
+.toolbar label {
+  margin-left: auto;
+}
+
+button[aria-pressed="true"] {
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.break-list {
+  max-height: 470px;
+  margin: 8px 0;
+  font-size: 15px;
+  overflow-y: auto;
+}
+
+.break-list table {
+  width: 100%;
+  table-layout: auto;
+}
+
+.break-list th,
+.break-list td {
+  padding: 5px 12px 5px 0;
+  border-bottom: 1px solid light-dark(#ddd, #444);
+  text-align: left;
+  vertical-align: top;
+}
+
+.break-list small {
+  display: block;
+  font-size: 14px;
+  opacity: 0.8;
+}
+
+/* Keep dates on one line. The holiday names can wrap. */
+.break-list td + td {
+  white-space: nowrap;
+}
+
+.leave-choice {
+  display: block;
+  margin-top: 8px;
+}
+
+.leave-choice,
+.note {
+  font-size: 14px;
+}
+
+footer {
+  gap: 20px;
+}
+
+/* Read by screen readers only. */
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
