@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { dateInColombo, daysBetween, holidayLabel, holidaysOn, monthWeeks, nextHoliday, weekdayOrder, type Category, type Holiday } from "../src/index.ts";
+import { dateInColombo, daysBetween, holidayLabel, holidaysOn, longBreaks, monthWeeks, nextHoliday, weekdayOrder, type Category, type Holiday } from "../src/index.ts";
 
 // Invented holidays.
 function holiday(id: string, date: string, categories: Category[], status: Holiday["status"] = "active"): Holiday {
@@ -76,4 +76,37 @@ test("monthWeeks puts every date under its weekday for every week start", () => 
       }
     }
   }
+});
+
+// In June 2099, the 1st is a Monday.
+const plan = (days: string[], from = "2099-05-01") =>
+  longBreaks(days.map((d) => holiday(d, `2099-06-${d}`, ["public"])), from, "public").map((b) => ({
+    days: b.days,
+    options: b.options.map((o) => `${o.leave.map((d) => d.slice(5)).join("+")}=${o.days}`),
+  }));
+
+test("a Monday or Friday holiday is a long weekend, longer with one leave day", () => {
+  assert.deepEqual(plan(["08"]), [{ days: 3, options: ["06-05=4", "06-09=4"] }]);
+  assert.deepEqual(plan(["12"]), [{ days: 3, options: ["06-11=4", "06-15=4"] }]);
+});
+
+test("a midweek holiday needs leave to join the weekend", () => {
+  assert.deepEqual(plan(["09"]), [{ days: 1, options: ["06-08=4"] }]);
+  assert.deepEqual(plan(["10"]), [{ days: 1, options: ["06-08+06-09=5", "06-11+06-12=5"] }]);
+  assert.deepEqual(plan(["11"]), [{ days: 1, options: ["06-12=4"] }]);
+});
+
+test("holidays in a row are one break, and leave can join two holidays", () => {
+  assert.deepEqual(plan(["08", "09"]), [{ days: 4, options: ["06-05=5", "06-10=5"] }]);
+  assert.deepEqual(plan(["08", "10"]), [{ days: 3, options: ["06-09=5"] }]);
+  const [joined] = longBreaks([holiday("a", "2099-06-08", ["public"]), holiday("b", "2099-06-10", ["public"])], "2099-05-01", "public");
+  assert.deepEqual(joined?.holidays.map((h) => h.id), ["a", "b"]);
+});
+
+test("weekend, past and special holidays give no break, and past days are not suggested as leave", () => {
+  assert.deepEqual(plan(["06"]), []);
+  assert.deepEqual(plan(["08"], "2099-06-09"), []);
+  assert.deepEqual(plan(["08"], "2099-06-06"), [{ days: 3, options: ["06-09=4"] }]);
+  const storm = { ...holiday("storm", "2099-06-08", ["public"]), special: { reason: "Storm", appliesTo: "Schools" } };
+  assert.deepEqual(longBreaks([storm], "2099-05-01", "public"), []);
 });

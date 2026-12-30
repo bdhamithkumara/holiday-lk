@@ -64,3 +64,98 @@ export function monthWeeks(year: number, month: number, weekStart: number): (str
     }),
   );
 }
+
+export interface LeaveOption {
+  /** Working days to take as leave. */
+  leave: string[];
+  start: string;
+  end: string;
+  /** Days off in a row, leave included. */
+  days: number;
+}
+
+export interface LongBreak {
+  /** The days off in a row without leave. */
+  start: string;
+  end: string;
+  days: number;
+  holidays: Holiday[];
+  /** The least leave that gives a longer break. Several when they are equally good. */
+  options: LeaveOption[];
+}
+
+const LONG_WEEKEND_DAYS = 3;
+const MIN_DAYS_WITH_LEAVE = 4;
+const MAX_LEAVE = 2;
+
+export function addDays(date: string, days: number): string {
+  return new Date(Date.parse(`${date}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
+}
+
+function isWeekend(date: string): boolean {
+  const day = new Date(`${date}T00:00:00Z`).getUTCDay();
+  return day === 0 || day === 6;
+}
+
+function samePlan(a: LeaveOption[], b: LeaveOption[]): boolean {
+  return a.length === 1 && b.length === 1 && a[0]?.start === b[0]?.start && a[0]?.end === b[0]?.end;
+}
+
+/**
+ * Long weekends from `from` onwards, and the leave that makes them longer. Saturday and Sunday count as days off.
+ * Special holidays are left out because they may not cover everyone.
+ */
+export function longBreaks(holidays: readonly Holiday[], from: string, category: Category): LongBreak[] {
+  const usable = holidays.filter((h) => h.status === "active" && h.categories[category] !== undefined && !h.special);
+  const dates = new Set(usable.map((h) => h.date));
+  const isOff = (date: string) => isWeekend(date) || dates.has(date);
+
+  /** Moves from a day off to the last day off in that direction, using up to `leave` working days. */
+  function stretch(edge: string, step: 1 | -1, leave: number) {
+    const taken: string[] = [];
+    for (;;) {
+      const next = addDays(edge, step);
+      if (!isOff(next)) {
+        if (taken.length === leave) return { edge, taken };
+        taken.push(next);
+      }
+      edge = next;
+    }
+  }
+
+  function bestOptions(start: string, end: string): LeaveOption[] {
+    for (let leave = 1; leave <= MAX_LEAVE; leave++) {
+      const options: LeaveOption[] = [];
+      for (let before = leave; before >= 0; before--) {
+        const left = stretch(start, -1, before);
+        const right = stretch(end, 1, leave - before);
+        const taken = [...left.taken, ...right.taken].sort();
+        if (taken.some((date) => date < from)) continue;
+        options.push({ leave: taken, start: left.edge, end: right.edge, days: daysBetween(left.edge, right.edge) + 1 });
+      }
+      const longest = Math.max(0, ...options.map((o) => o.days));
+      if (longest >= MIN_DAYS_WITH_LEAVE) return options.filter((o) => o.days === longest);
+    }
+    return [];
+  }
+
+  const breaks: LongBreak[] = [];
+  let done = "";
+  for (const date of [...dates].sort()) {
+    if (date < from || date <= done || isWeekend(date)) continue;
+    const start = stretch(date, -1, 0).edge;
+    const end = stretch(date, 1, 0).edge;
+    done = end;
+    const days = daysBetween(start, end) + 1;
+    const options = bestOptions(start, end);
+    if (days < LONG_WEEKEND_DAYS && options.length === 0) continue;
+    const inBreak = usable.filter((h) => h.date >= start && h.date <= end);
+    const previous = breaks.at(-1);
+    if (previous && days < LONG_WEEKEND_DAYS && samePlan(previous.options, options)) {
+      previous.holidays.push(...inBreak); // The same leave joins both holidays, so show it once.
+      continue;
+    }
+    breaks.push({ start, end, days, options, holidays: inBreak });
+  }
+  return breaks;
+}
