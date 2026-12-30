@@ -8,6 +8,13 @@ The HolidayLK apps and the date logic they share. Holiday dates live in the [hol
 | `apps/browser` | Extension for Chrome, Edge, Opera and Firefox |
 | `apps/vscode` | Extension for VS Code |
 
+## Browser extension
+
+- A calendar of one month or the whole year. It remembers which one you chose. Poya days have a yellow circle and other public holidays have a yellow rectangle.
+- The first time it opens, it asks which day the week starts on and saves the answer.
+- Days left until the next public holiday.
+- Long weekends. A checkbox, off at first, also shows which leave days make a longer break. It counts Saturday and Sunday as days off and leaves out special holidays, because they may not cover everyone.
+
 ## Setup
 
 Clone both repositories side by side:
