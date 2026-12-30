@@ -46,3 +46,21 @@ export function nextHoliday(holidays: readonly Holiday[], from: string, category
   if (date === undefined) return undefined;
   return { date, daysAway: daysBetween(from, date), holidays: holidaysOn(holidays, date, category) };
 }
+
+/** The weekday of each calendar column, 0 for Sunday, when the week starts on `weekStart`. */
+export function weekdayOrder(weekStart: number): number[] {
+  return Array.from({ length: 7 }, (_, i) => (weekStart + i) % 7);
+}
+
+/** The weeks of a month (1 to 12) as YYYY-MM-DD dates. Empty cells are undefined. */
+export function monthWeeks(year: number, month: number, weekStart: number): (string | undefined)[][] {
+  const blanks = (new Date(Date.UTC(year, month - 1, 1)).getUTCDay() - weekStart + 7) % 7;
+  const days = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  const prefix = `${year}-${String(month).padStart(2, "0")}-`;
+  return Array.from({ length: Math.ceil((blanks + days) / 7) }, (_, week) =>
+    Array.from({ length: 7 }, (_, column) => {
+      const day = week * 7 + column - blanks + 1;
+      return day >= 1 && day <= days ? prefix + String(day).padStart(2, "0") : undefined;
+    }),
+  );
+}

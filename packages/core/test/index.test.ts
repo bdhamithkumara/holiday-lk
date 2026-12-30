@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { dateInColombo, daysBetween, holidayLabel, holidaysOn, nextHoliday, type Category, type Holiday } from "../src/index.ts";
+import { dateInColombo, daysBetween, holidayLabel, holidaysOn, monthWeeks, nextHoliday, weekdayOrder, type Category, type Holiday } from "../src/index.ts";
 
 // Invented holidays.
 function holiday(id: string, date: string, categories: Category[], status: Holiday["status"] = "active"): Holiday {
@@ -55,4 +55,25 @@ test("holidayLabel says who a special holiday covers", () => {
 test("holidaysOn filters by category", () => {
   assert.deepEqual(holidaysOn(holidays, "2099-12-31", "mercantile").map((h) => h.id), ["shared-a"]);
   assert.deepEqual(holidaysOn(holidays, "2099-12-30", "public"), []);
+});
+
+test("weekdayOrder starts on the chosen day", () => {
+  assert.deepEqual(weekdayOrder(1), [1, 2, 3, 4, 5, 6, 0]);
+  assert.deepEqual(weekdayOrder(0), [0, 1, 2, 3, 4, 5, 6]);
+});
+
+test("monthWeeks puts every date under its weekday for every week start", () => {
+  for (let weekStart = 0; weekStart < 7; weekStart++) {
+    const order = weekdayOrder(weekStart);
+    for (let month = 1; month <= 12; month++) {
+      const weeks = monthWeeks(2028, month, weekStart);
+      const dates = weeks.flat().filter((d) => d !== undefined);
+      assert.equal(dates.length, new Date(Date.UTC(2028, month, 0)).getUTCDate());
+      assert.deepEqual(dates, [...new Set(dates)].sort());
+      for (const week of weeks) {
+        assert.ok(week.some((d) => d !== undefined));
+        week.forEach((d, column) => d && assert.equal(new Date(`${d}T00:00:00Z`).getUTCDay(), order[column]));
+      }
+    }
+  }
 });
