@@ -12,6 +12,7 @@ The HolidayLK apps and the date logic they share. Holiday dates live in the [hol
 
 - A calendar of one month or the whole year. It remembers which one you chose. Poya days have a yellow circle and other public holidays have a yellow rectangle.
 - The first time it opens, it asks which day the week starts on and saves the answer.
+- Themes: four colours, in light, dark or the same as the device.
 - Days left until the next public holiday.
 - Long weekends. A checkbox, off at first, also shows which leave days make a longer break. It counts Saturday and Sunday as days off and leaves out special holidays, because they may not cover everyone.
 
