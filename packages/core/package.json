@@ -10,6 +10,7 @@
   "sideEffects": false,
   "exports": {
     ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+    "./leave": { "types": "./dist/leave.d.ts", "default": "./dist/leave.js" },
     "./online": { "types": "./dist/online.d.ts", "default": "./dist/online.js" }
   },
   "types": "./dist/index.d.ts",
