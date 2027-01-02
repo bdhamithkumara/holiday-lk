@@ -2,7 +2,7 @@ import { addDays, dateInColombo } from "@holiday-lk/core";
 import { changes, isDue, update, type HolidayChange } from "@holiday-lk/core/online";
 import { browser } from "wxt/browser";
 import { defineBackground } from "wxt/utils/define-background";
-import { CHECK_NOW, readHolidays, SAVED_KEY } from "../holidays";
+import { CHECK_NOW, readCategory, readHolidays, SAVED_KEY } from "../holidays";
 import { formatDate } from "./popup/format";
 
 const ALARM = "check-holidays";
@@ -59,11 +59,12 @@ async function updateAndAlert() {
   const after = await update(before);
   if (!after) return setTimer(RETRY_MINUTES); // Often there is no connection just after the computer starts.
 
-  const stored = await browser.storage.local.get(ALERTED_KEY);
+  const stored = await browser.storage.local.get([ALERTED_KEY, "category"]);
   const alerted: string[] = Array.isArray(stored[ALERTED_KEY]) ? stored[ALERTED_KEY] : [];
   const today = dateInColombo();
+  const category = readCategory(stored.category) ?? "public";
   // A new app version starts again from its built-in dates, so remember what was already shown.
-  const fresh = changes(before, after, today).filter((change) => !alerted.includes(keyOf(change)));
+  const fresh = changes(before, after, today, category).filter((change) => !alerted.includes(keyOf(change)));
   if (fresh.length > 0 && (await alertsOn())) {
     for (const change of fresh) await notify(change, today);
   }

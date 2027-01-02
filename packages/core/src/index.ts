@@ -27,8 +27,26 @@ export function daysBetween(from: string, to: string): number {
   return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
 }
 
+/**
+ * Whether people in this group get the day off. Shop and office workers also get Poya days, under a separate rule from
+ * the mercantile list.
+ */
+export function isDayOff(h: Holiday, category: Category): boolean {
+  return h.status === "active" && (h.categories[category] !== undefined || (category === "mercantile" && h.poya));
+}
+
+/** The types shown next to a holiday, as in a printed calendar. */
+export function holidayTypes({ poya, categories }: Holiday): string[] {
+  return [
+    ...(poya ? ["Poya"] : []),
+    ...(categories.public ? ["Public"] : []),
+    ...(categories.bank ? ["Bank"] : []),
+    ...(categories.mercantile ? ["Mercantile"] : []),
+  ];
+}
+
 export function holidaysOn(holidays: readonly Holiday[], date: string, category: Category): Holiday[] {
-  return holidays.filter((h) => h.status === "active" && h.date === date && h.categories[category] !== undefined);
+  return holidays.filter((h) => h.date === date && isDayOff(h, category));
 }
 
 /** The English name. A special holiday also says who it covers, because it may not be everyone. */
@@ -40,7 +58,7 @@ export function holidayLabel({ names, special }: Holiday): string {
 export function nextHoliday(holidays: readonly Holiday[], from: string, category: Category): NextHoliday | undefined {
   let date: string | undefined;
   for (const h of holidays) {
-    if (h.status !== "active" || h.categories[category] === undefined || h.date < from) continue;
+    if (h.date < from || !isDayOff(h, category)) continue;
     if (date === undefined || h.date < date) date = h.date;
   }
   if (date === undefined) return undefined;
@@ -92,7 +110,7 @@ export function addDays(date: string, days: number): string {
   return new Date(Date.parse(`${date}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
 }
 
-function isWeekend(date: string): boolean {
+export function isWeekend(date: string): boolean {
   const day = new Date(`${date}T00:00:00Z`).getUTCDay();
   return day === 0 || day === 6;
 }
@@ -106,7 +124,7 @@ function samePlan(a: LeaveOption[], b: LeaveOption[]): boolean {
  * Special holidays are left out because they may not cover everyone.
  */
 export function longBreaks(holidays: readonly Holiday[], from: string, category: Category): LongBreak[] {
-  const usable = holidays.filter((h) => h.status === "active" && h.categories[category] !== undefined && !h.special);
+  const usable = holidays.filter((h) => isDayOff(h, category) && !h.special);
   const dates = new Set(usable.map((h) => h.date));
   const isOff = (date: string) => isWeekend(date) || dates.has(date);
 

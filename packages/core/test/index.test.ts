@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { dateInColombo, daysBetween, holidayLabel, holidaysOn, longBreaks, monthWeeks, nextHoliday, weekdayOrder, type Category, type Holiday } from "../src/index.ts";
+import { dateInColombo, daysBetween, holidayLabel, holidaysOn, holidayTypes, isDayOff, longBreaks, monthWeeks, nextHoliday, weekdayOrder, type Category, type Holiday } from "../src/index.ts";
 
 // Invented holidays.
 function holiday(id: string, date: string, categories: Category[], status: Holiday["status"] = "active"): Holiday {
@@ -50,6 +50,19 @@ test("holidayLabel says who a special holiday covers", () => {
   const storm = { ...holiday("Storm Day", "2099-11-28", ["public"]), special: { reason: "Storm", appliesTo: "Government offices" } };
   assert.equal(holidayLabel(storm), "Storm Day (special: Government offices)");
   assert.equal(holidayLabel(holidays[0]!), "later");
+});
+
+test("shop and office workers get mercantile holidays and Poya days", () => {
+  const poya = { ...holiday("poya", "2099-06-03", ["public", "bank"]), poya: true };
+  const goodFriday = holiday("friday", "2099-06-02", ["public", "bank"]);
+  const mayDay = holiday("may", "2099-06-04", ["public", "bank", "mercantile"]);
+  const all = [goodFriday, poya, mayDay];
+  assert.deepEqual(all.map((h) => isDayOff(h, "mercantile")), [false, true, true]);
+  assert.deepEqual(all.map((h) => isDayOff(h, "bank")), [true, true, true]);
+  assert.equal(isDayOff({ ...poya, status: "cancelled" }, "mercantile"), false);
+  assert.equal(nextHoliday(all, "2099-06-01", "mercantile")?.date, "2099-06-03");
+  assert.deepEqual(holidayTypes(poya), ["Poya", "Public", "Bank"]);
+  assert.deepEqual(holidayTypes(mayDay), ["Public", "Bank", "Mercantile"]);
 });
 
 test("holidaysOn filters by category", () => {

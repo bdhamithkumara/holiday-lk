@@ -1,4 +1,5 @@
-import type { Holiday } from "@holiday-lk/data";
+import type { Category, Holiday } from "@holiday-lk/data";
+import { isDayOff } from "./index.ts";
 
 export const DATA_URL = "https://bdhamithkumara.github.io/holiday-lk-data/v1/holidays.json";
 
@@ -105,20 +106,19 @@ export interface HolidayChange {
 }
 
 /**
- * Public holidays that an update added or moved, from `today` onwards. Years that are new in `after` are left out,
- * because a normal yearly list is not news.
+ * Days off for this group that an update added or moved, from `today` onwards. Years that are new in `after` are left
+ * out, because a normal yearly list is not news. So is a category added later to a holiday we already had.
  */
-export function changes(before: HolidaySet, after: HolidaySet, today: string): HolidayChange[] {
-  const publicIn = (set: HolidaySet) =>
-    set.holidays.filter((h) => h.status === "active" && h.categories.public !== undefined && before.years.includes(yearOf(h)));
-  const old = publicIn(before);
+export function changes(before: HolidaySet, after: HolidaySet, today: string, category: Category): HolidayChange[] {
+  const daysOff = (set: HolidaySet) => set.holidays.filter((h) => isDayOff(h, category) && before.years.includes(yearOf(h)));
+  const old = daysOff(before);
   // Already a day off for the same people, so a renamed or second entry is not news.
   const isCovered = (h: Holiday) =>
     old.some((o) => o.date === h.date && (!o.special || o.special.appliesTo === h.special?.appliesTo));
 
   const found: HolidayChange[] = [];
-  for (const h of publicIn(after)) {
-    const previous = old.find((o) => o.id === h.id);
+  for (const h of daysOff(after)) {
+    const previous = before.holidays.find((o) => o.id === h.id);
     if (previous && previous.date !== h.date) {
       if (h.date >= today || previous.date >= today) found.push({ kind: "moved", holiday: h, previousDate: previous.date });
     } else if (!previous && h.date >= today && !isCovered(h)) {
