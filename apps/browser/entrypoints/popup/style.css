@@ -58,6 +58,10 @@ main.settings {
   width: 440px;
 }
 
+main.leave {
+  width: 600px;
+}
+
 h1,
 p {
   margin: 0;
@@ -68,7 +72,9 @@ h1 {
 }
 
 button,
-select {
+select,
+input[type="number"],
+input[type="date"] {
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--card);
@@ -436,6 +442,125 @@ button.day:hover,
 /* Keep dates on one line. The holiday names can wrap. */
 .break-list td + td {
   white-space: nowrap;
+}
+
+/* My leave */
+.leave-page {
+  display: grid;
+  gap: 10px;
+  padding: 10px 14px 0;
+  font-size: 14px;
+}
+
+.leave-year {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.balances {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.balance {
+  display: grid;
+  align-content: start;
+  padding: 10px 12px;
+}
+
+.balance h2 {
+  margin: 0;
+  color: var(--accent);
+  font-size: 14px;
+}
+
+.balance strong {
+  font-size: 18px;
+}
+
+.balance label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  align-self: end;
+  margin-top: 6px;
+}
+
+.leave-page small {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.leave-page input[type="number"] {
+  box-sizing: border-box;
+  width: 64px;
+}
+
+.leave-page input,
+.leave-page select {
+  padding: 4px 6px;
+}
+
+.leave-page button:not(.arrow) {
+  padding: 5px 12px;
+}
+
+.add-leave {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px 12px;
+  padding: 10px 12px;
+}
+
+.add-leave label {
+  display: grid;
+  gap: 2px;
+}
+
+.add-leave [type="submit"] {
+  margin-left: auto;
+  border-color: var(--bar);
+  background: var(--bar);
+  color: #fff;
+}
+
+.leave-list {
+  max-height: 120px;
+  margin: 0;
+  padding: 6px 12px;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.leave-list li {
+  display: grid;
+  grid-template-columns: 1fr 70px 80px auto;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+}
+
+.leave-list li + li {
+  border-top: 1px solid var(--line);
+}
+
+.backup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.backup p {
+  flex-basis: 100%;
+  color: var(--muted);
+}
+
+.leave-page [role="status"]:empty {
+  display: none;
 }
 
 /* Settings */

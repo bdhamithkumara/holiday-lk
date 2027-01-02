@@ -7,13 +7,14 @@ import { browser } from "wxt/browser";
 import { CATEGORIES, CHECK_NOW, readHolidays, SAVED_KEY } from "../../holidays";
 import { MONTHS, MonthView, WEEKDAYS, YearView } from "./Calendar";
 import { CATEGORY_NAMES, daysLeft, formatDate } from "./format";
+import { LeavePage, RESTORE_HASH } from "./LeavePage";
 import { LongWeekends } from "./LongWeekends";
 import { useSettings } from "./settings";
 import { SettingsPage } from "./SettingsPage";
 import "./style.css";
 
 const REFRESH_MS = 60_000;
-const PAGES = { calendar: "Calendar", breaks: "Long weekends", settings: "Settings" };
+const PAGES = { calendar: "Calendar", breaks: "Long weekends", leave: "My leave", settings: "Settings" };
 type Page = keyof typeof PAGES;
 
 function useToday(): string {
@@ -50,7 +51,7 @@ function Popup() {
   const [chosenMonth, setChosenMonth] = useState<number>();
   // A date clicked in the year opens its month, without changing the saved view.
   const [picked, setPicked] = useState<string>();
-  const [page, setPage] = useState<Page>("calendar");
+  const [page, setPage] = useState<Page>(location.hash === RESTORE_HASH ? "leave" : "calendar");
 
   if (!settings) return null;
   const { category, weekStart, showLeave } = settings;
@@ -122,6 +123,7 @@ function Popup() {
       {page === "breaks" && (
         <LongWeekends holidays={holidays} category={category} today={today} showLeave={showLeave} onShowLeave={(show) => save({ showLeave: show })} />
       )}
+      {page === "leave" && <LeavePage holidays={holidays} category={category} today={today} />}
       {page === "calendar" && (
         <>
           <div className="toolbar">
