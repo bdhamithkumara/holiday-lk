@@ -14,6 +14,7 @@ The HolidayLK apps and the date logic they share. Holiday dates live in the [hol
 - The first time it opens, it asks which day the week starts on and saves the answer.
 - Themes: four colours, in light, dark or the same as the device.
 - Days left until the next public holiday.
+- Alerts when the government announces an extra public holiday, for example for bad weather, or moves one. They can be turned off in Settings.
 - Long weekends. A checkbox, off at first, also shows which leave days make a longer break. It counts Saturday and Sunday as days off and leaves out special holidays, because they may not cover everyone.
 
 ## Setup
@@ -44,7 +45,7 @@ pnpm package:release   # check the data, run all tests, then build
 
 ## Online updates
 
-The apps download `holidays.json` from the data repository's GitHub Pages site, at most every six hours. The address is in `packages/core/src/online.ts`.
+The apps download `holidays.json` from the data repository's GitHub Pages site, at most every six hours. The browser extension does this in the background, and when the browser starts. The address is in `packages/core/src/online.ts`.
 
 - Only years that a second person has checked are used.
 - If the file is broken or there is no internet, the apps keep the saved or built-in holidays.

@@ -10,16 +10,20 @@ This policy covers the HolidayLK browser extension.
 
 The extension saves these in your browser's extension storage:
 
-- your choices: week start day, month or year view, colour, light or dark mode, and whether to show leave ideas
-- a copy of the public holiday list, and when it was last updated
+- your choices: week start day, month or year view, colour, light or dark mode, and whether to show leave ideas and alerts
+- a copy of the public holiday list, when it was last updated, and which changes it already alerted you about
 
 We cannot see any of this. Removing the extension deletes it.
 
 ## What goes over the internet
 
-When you open the extension, it may download the latest holiday list from `bdhamithkumara.github.io`, at most once every six hours after a successful download. The request does not include your choices or anything about the websites you visit.
+The extension downloads the latest holiday list from `bdhamithkumara.github.io` about every six hours while your browser is open. It also does this when your browser starts or you open the extension, if its copy is more than six hours old. If a download fails, it tries again after about 30 minutes. If you turn alerts off, it downloads only when you open the extension. The request does not include your choices or anything about the websites you visit.
 
 That address is hosted by GitHub Pages. Like any web host, GitHub can see technical details of the request, such as your IP address. The [GitHub Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) explains how GitHub handles them. We do not receive those details.
+
+## Alerts
+
+Your own browser compares the new list with the saved one and shows the alert. We do not send push messages, and we do not know who received an alert.
 
 ## What it cannot access
 
