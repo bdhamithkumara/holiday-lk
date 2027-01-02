@@ -1,10 +1,14 @@
 import { useEffect, useLayoutEffect, useState } from "react";
+import type { Category } from "@holiday-lk/core";
 import { browser } from "wxt/browser";
+import { readCategory } from "../../holidays";
 
 export const MODES = ["auto", "light", "dark"] as const;
 export const COLOURS = ["blue", "green", "pink", "purple"] as const;
 
 export interface Settings {
+  /** Which holidays the user gets. Missing until the user has chosen. */
+  category?: Category;
   /** 0 for Sunday. Missing until the user has chosen. */
   weekStart?: number;
   view: "month" | "year";
@@ -16,12 +20,13 @@ export interface Settings {
   colour: (typeof COLOURS)[number];
 }
 
-const KEYS = ["weekStart", "view", "showLeave", "alerts", "mode", "colour"];
+const KEYS = ["category", "weekStart", "view", "showLeave", "alerts", "mode", "colour"];
 
 /** Reads saved values and replaces anything unusable with the default. */
 function read(saved: Record<string, unknown>): Settings {
   const { weekStart, view, showLeave, alerts, mode, colour } = saved;
   return {
+    category: readCategory(saved.category),
     weekStart: typeof weekStart === "number" && Number.isInteger(weekStart) && weekStart >= 0 && weekStart <= 6 ? weekStart : undefined,
     view: view === "month" ? "month" : "year",
     showLeave: showLeave === true,

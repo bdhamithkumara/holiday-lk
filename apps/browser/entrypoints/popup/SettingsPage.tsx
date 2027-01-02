@@ -1,4 +1,6 @@
+import { CATEGORIES } from "../../holidays";
 import { WEEKDAYS } from "./Calendar";
+import { CATEGORY_NAMES } from "./format";
 import { COLOURS, MODES, type Settings } from "./settings";
 
 const MODE_NAMES = { auto: "Same as device", light: "Light", dark: "Dark" };
@@ -12,6 +14,20 @@ interface Props {
 export function SettingsPage({ settings, save }: Props) {
   return (
     <div className="card settings">
+      <label className="choice">
+        Holidays you get
+        <select
+          name="category"
+          value={settings.category}
+          onChange={(event) => save({ category: CATEGORIES.find((c) => c === event.target.value) })}
+        >
+          {CATEGORIES.map((category) => (
+            <option key={category} value={category}>
+              {CATEGORY_NAMES[category].name}
+            </option>
+          ))}
+        </select>
+      </label>
       <fieldset>
         <legend>Colour</legend>
         {COLOURS.map((colour) => (
@@ -31,9 +47,9 @@ export function SettingsPage({ settings, save }: Props) {
           </label>
         ))}
       </fieldset>
-      <label className="week-start">
+      <label className="choice">
         Week starts on
-        <select value={settings.weekStart} onChange={(event) => save({ weekStart: Number(event.target.value) })}>
+        <select name="weekStart" value={settings.weekStart} onChange={(event) => save({ weekStart: Number(event.target.value) })}>
           {WEEKDAYS.map((name, day) => (
             <option key={name} value={day}>
               {name}

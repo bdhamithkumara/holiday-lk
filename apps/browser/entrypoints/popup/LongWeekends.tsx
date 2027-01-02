@@ -1,17 +1,18 @@
-import { daysBetween, holidayLabel, longBreaks, type Holiday, type LongBreak } from "@holiday-lk/core";
-import { daysLeft, formatDate, formatDay } from "./format";
+import { daysBetween, holidayLabel, longBreaks, type Category, type Holiday, type LongBreak } from "@holiday-lk/core";
+import { daysLeft, formatDate, formatDay, plural } from "./format";
 
 const LONG_WEEKEND_DAYS = 3;
 
 interface Props {
   holidays: readonly Holiday[];
+  category: Category;
   today: string;
   showLeave: boolean;
   onShowLeave: (show: boolean) => void;
 }
 
-export function LongWeekends({ holidays, today, showLeave, onShowLeave }: Props) {
-  const breaks = longBreaks(holidays, today, "public").filter((b) => showLeave || b.days >= LONG_WEEKEND_DAYS);
+export function LongWeekends({ holidays, category, today, showLeave, onShowLeave }: Props) {
+  const breaks = longBreaks(holidays, today, category).filter((b) => showLeave || b.days >= LONG_WEEKEND_DAYS);
   return (
     <>
       <label className="leave-choice">
@@ -37,7 +38,7 @@ export function LongWeekends({ holidays, today, showLeave, onShowLeave }: Props)
           </table>
         </div>
       )}
-      <p className="note">Counts Saturday and Sunday as days off. Your workplace may not give every public holiday.</p>
+      <p className="note">Counts Saturday and Sunday as days off. Your workplace may give different days.</p>
     </>
   );
 }
@@ -55,7 +56,7 @@ function Row({ item, today, showLeave }: { item: LongBreak; today: string; showL
         </small>
       </td>
       <td>
-        {item.days === 1 ? "1 day" : `${item.days} days`}
+        {plural(item.days)}
         {item.days > 1 && <small>{formatDay(item.start)} to {formatDay(item.end)}</small>}
       </td>
       {showLeave && (
