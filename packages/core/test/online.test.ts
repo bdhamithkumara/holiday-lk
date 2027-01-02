@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { afterEach, mock, test } from "node:test";
 import type { Holiday } from "@holiday-lk/data";
-import { DATA_URL, merge, restore, update } from "../src/online.ts";
+import { changes, DATA_URL, merge, restore, update } from "../src/online.ts";
 
 // Invented holidays.
 const holiday = (id: string, date: string): Holiday => ({
@@ -64,4 +64,31 @@ test("update keeps the current holidays when the download fails", async () => {
   mock.restoreAll();
   respond(() => new Response("<html>"));
   assert.equal(await update(start), undefined);
+});
+
+const set = (...holidays: Holiday[]) => ({ years: [2099], holidays });
+const news = (before: Holiday[], after: Holiday[], today = "2099-06-01") =>
+  changes(set(...before), set(...after), today).map((c) => [c.kind, c.holiday.id, c.holiday.date, c.previousDate]);
+const storm = (appliesTo: string): Holiday => ({ ...holiday("storm", "2099-06-02"), special: { reason: "Storm", appliesTo } });
+
+test("changes finds added and moved holidays", () => {
+  const a = holiday("a", "2099-07-01");
+  assert.deepEqual(news([a], [a]), []);
+  assert.deepEqual(news([a], [a, storm("Government offices")]), [["added", "storm", "2099-06-02", undefined]]);
+  assert.deepEqual(news([a], [holiday("a", "2099-07-05")]), [["moved", "a", "2099-07-05", "2099-07-01"]]);
+});
+
+test("changes ignores past days, bank-only entries, new years and renamed entries", () => {
+  const a = holiday("a", "2099-07-01");
+  const bank: Holiday = { ...holiday("bank", "2099-07-09"), categories: { bank: "test" } };
+  assert.deepEqual(news([a], [a, storm("Everyone")], "2099-06-03"), []);
+  assert.deepEqual(news([a], [a, bank]), []);
+  assert.deepEqual(news([a], [holiday("renamed", "2099-07-01")]), []);
+  assert.deepEqual(changes(set(a), { years: [2099, 2100], holidays: [a, holiday("b", "2100-01-01")] }, "2099-06-01"), []);
+});
+
+test("changes reports a day that is extended from some people to everyone", () => {
+  const everyone = { ...holiday("all", "2099-06-02") };
+  assert.deepEqual(news([storm("Schools")], [storm("Schools"), everyone]), [["added", "all", "2099-06-02", undefined]]);
+  assert.deepEqual(news([everyone], [everyone, storm("Schools")]), []);
 });

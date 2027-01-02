@@ -80,14 +80,50 @@ export function merge(current: SavedHolidays, online: unknown, now: number): Sav
   };
 }
 
+/** True when the last successful check is old, or the clock was moved back. */
+export function isDue({ checkedAt }: SavedHolidays, now = Date.now()): boolean {
+  const age = now - checkedAt;
+  return age < 0 || age >= CHECK_EVERY_MS;
+}
+
 /** Checks online when the last check is old. Returns undefined when there is nothing new to save. */
 export async function update(current: SavedHolidays, now = Date.now()): Promise<SavedHolidays | undefined> {
-  const age = now - current.checkedAt;
-  if (age >= 0 && age < CHECK_EVERY_MS) return undefined;
+  if (!isDue(current, now)) return undefined;
   try {
     const response = await fetch(DATA_URL, { cache: "no-cache", credentials: "omit", signal: AbortSignal.timeout(TIMEOUT_MS) });
     return response.ok ? merge(current, await response.json(), now) : undefined;
   } catch {
     return undefined; // Offline or a broken file: keep the current holidays and try again later.
   }
+}
+
+export interface HolidayChange {
+  kind: "added" | "moved";
+  holiday: Holiday;
+  /** Only for "moved". */
+  previousDate?: string;
+}
+
+/**
+ * Public holidays that an update added or moved, from `today` onwards. Years that are new in `after` are left out,
+ * because a normal yearly list is not news.
+ */
+export function changes(before: HolidaySet, after: HolidaySet, today: string): HolidayChange[] {
+  const publicIn = (set: HolidaySet) =>
+    set.holidays.filter((h) => h.status === "active" && h.categories.public !== undefined && before.years.includes(yearOf(h)));
+  const old = publicIn(before);
+  // Already a day off for the same people, so a renamed or second entry is not news.
+  const isCovered = (h: Holiday) =>
+    old.some((o) => o.date === h.date && (!o.special || o.special.appliesTo === h.special?.appliesTo));
+
+  const found: HolidayChange[] = [];
+  for (const h of publicIn(after)) {
+    const previous = old.find((o) => o.id === h.id);
+    if (previous && previous.date !== h.date) {
+      if (h.date >= today || previous.date >= today) found.push({ kind: "moved", holiday: h, previousDate: previous.date });
+    } else if (!previous && h.date >= today && !isCovered(h)) {
+      found.push({ kind: "added", holiday: h });
+    }
+  }
+  return found;
 }
