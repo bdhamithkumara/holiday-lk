@@ -17,7 +17,11 @@ We cannot see any of this. Removing the extension deletes it.
 
 ## What goes over the internet
 
-The extension downloads the latest holiday list from `bdhamithkumara.github.io` about every six hours while your browser is open. It also does this when your browser starts or you open the extension, if its copy is more than six hours old. If a download fails, it tries again after about 30 minutes. If you turn alerts off, it downloads only when you open the extension. The request does not include your choices or anything about the websites you visit.
+The extension downloads the latest holiday list from `bdhamithkumara.github.io` when you open the extension, if its copy is more than six hours old.
+
+Alerts are off at first. If you turn them on, the extension also downloads the list about every six hours while your browser is open, and when your browser starts. If a download fails, it tries again after about 30 minutes.
+
+The request does not include your choices or anything about the websites you visit.
 
 That address is hosted by GitHub Pages. Like any web host, GitHub can see technical details of the request, such as your IP address. The [GitHub Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) explains how GitHub handles them. We do not receive those details.
 
