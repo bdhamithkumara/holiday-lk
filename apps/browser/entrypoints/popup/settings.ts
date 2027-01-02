@@ -9,7 +9,7 @@ export interface Settings {
   weekStart?: number;
   view: "month" | "year";
   showLeave: boolean;
-  /** Notify about holidays announced at short notice, and moved ones. On unless turned off. */
+  /** Notify about holidays announced at short notice, and moved ones. Off unless turned on. */
   alerts: boolean;
   /** "auto" follows the device. */
   mode: (typeof MODES)[number];
@@ -25,7 +25,7 @@ function read(saved: Record<string, unknown>): Settings {
     weekStart: typeof weekStart === "number" && Number.isInteger(weekStart) && weekStart >= 0 && weekStart <= 6 ? weekStart : undefined,
     view: view === "month" ? "month" : "year",
     showLeave: showLeave === true,
-    alerts: alerts !== false,
+    alerts: alerts === true,
     mode: MODES.find((m) => m === mode) ?? "auto",
     colour: COLOURS.find((c) => c === colour) ?? "blue",
   };

@@ -34,7 +34,7 @@ async function startTimer() {
 
 const setTimer = (delayInMinutes: number) => browser.alarms.create(ALARM, { delayInMinutes, periodInMinutes: CHECK_MINUTES });
 
-const alertsOn = async () => (await browser.storage.local.get("alerts")).alerts !== false;
+const alertsOn = async () => (await browser.storage.local.get("alerts")).alerts === true;
 
 /** Without alerts there is nothing to do until the popup opens. */
 async function checkInBackground() {
