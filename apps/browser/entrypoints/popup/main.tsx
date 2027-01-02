@@ -1,9 +1,10 @@
 import { dateInColombo, holidayLabel, nextHoliday } from "@holiday-lk/core";
-import { restore, update, type HolidaySet } from "@holiday-lk/core/online";
+import type { HolidaySet } from "@holiday-lk/core/online";
 import * as builtIn from "@holiday-lk/data";
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { browser } from "wxt/browser";
+import { CHECK_NOW, readHolidays, SAVED_KEY } from "../../holidays";
 import { MONTHS, MonthView, WEEKDAYS, YearView } from "./Calendar";
 import { daysLeft, formatDate } from "./format";
 import { LongWeekends } from "./LongWeekends";
@@ -12,7 +13,6 @@ import { SettingsPage } from "./SettingsPage";
 import "./style.css";
 
 const REFRESH_MS = 60_000;
-const SAVED_KEY = "holidays";
 const PAGES = { calendar: "Calendar", breaks: "Long weekends", settings: "Settings" };
 type Page = keyof typeof PAGES;
 
@@ -25,19 +25,19 @@ function useToday(): string {
   return today;
 }
 
+/** The background script does the downloading, so this only reads what it saved. */
 function useHolidays(): HolidaySet {
   const [data, setData] = useState<HolidaySet>(builtIn);
   useEffect(() => {
-    async function load() {
-      const stored = await browser.storage.local.get(SAVED_KEY);
-      const saved = restore(stored[SAVED_KEY], builtIn, browser.runtime.getManifest().version);
-      setData(saved);
-      const updated = await update(saved);
-      if (!updated) return;
-      setData(updated);
-      await browser.storage.local.set({ [SAVED_KEY]: updated });
-    }
-    load().catch((error) => console.error("Could not load saved holidays", error));
+    const load = () =>
+      readHolidays().then(setData, (error) => console.error("Could not load saved holidays", error));
+    const onChange = (changed: Record<string, unknown>) => {
+      if (SAVED_KEY in changed) void load();
+    };
+    browser.storage.local.onChanged.addListener(onChange);
+    void load();
+    browser.runtime.sendMessage(CHECK_NOW).catch((error) => console.error("Could not check for new holidays", error));
+    return () => browser.storage.local.onChanged.removeListener(onChange);
   }, []);
   return data;
 }

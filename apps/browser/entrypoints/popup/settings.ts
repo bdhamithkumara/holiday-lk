@@ -9,20 +9,23 @@ export interface Settings {
   weekStart?: number;
   view: "month" | "year";
   showLeave: boolean;
+  /** Notify about holidays announced at short notice, and moved ones. On unless turned off. */
+  alerts: boolean;
   /** "auto" follows the device. */
   mode: (typeof MODES)[number];
   colour: (typeof COLOURS)[number];
 }
 
-const KEYS = ["weekStart", "view", "showLeave", "mode", "colour"];
+const KEYS = ["weekStart", "view", "showLeave", "alerts", "mode", "colour"];
 
 /** Reads saved values and replaces anything unusable with the default. */
 function read(saved: Record<string, unknown>): Settings {
-  const { weekStart, view, showLeave, mode, colour } = saved;
+  const { weekStart, view, showLeave, alerts, mode, colour } = saved;
   return {
     weekStart: typeof weekStart === "number" && Number.isInteger(weekStart) && weekStart >= 0 && weekStart <= 6 ? weekStart : undefined,
     view: view === "month" ? "month" : "year",
     showLeave: showLeave === true,
+    alerts: alerts !== false,
     mode: MODES.find((m) => m === mode) ?? "auto",
     colour: COLOURS.find((c) => c === colour) ?? "blue",
   };

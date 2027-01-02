@@ -437,6 +437,18 @@ input {
   padding: 5px 8px;
 }
 
+.alerts {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.alerts small {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+}
+
 /* Read by screen readers only. */
 .hidden {
   position: absolute;

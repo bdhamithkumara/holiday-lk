@@ -41,6 +41,13 @@ export function SettingsPage({ settings, save }: Props) {
           ))}
         </select>
       </label>
+      <label className="alerts">
+        <input type="checkbox" checked={settings.alerts} onChange={(event) => save({ alerts: event.target.checked })} />
+        <span>
+          Alert me when the government announces a holiday
+          <small>For example, for bad weather. Checks every 6 hours.</small>
+        </span>
+      </label>
     </div>
   );
 }
