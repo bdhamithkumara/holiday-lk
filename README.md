@@ -10,10 +10,11 @@ The HolidayLK apps and the date logic they share. Holiday dates live in the [hol
 
 ## Browser extension
 
-- A calendar of one month or the whole year. It remembers which one you chose. Poya days have a yellow circle and other public holidays have a yellow rectangle.
-- The first time it opens, it asks which day the week starts on and saves the answer.
+- A calendar of one month or the whole year. It remembers which one you chose. Poya days have a yellow circle and other holidays have a yellow rectangle. Clicking a date in the year opens its month. One month also labels each holiday as Poya, Public, Bank or Mercantile.
+- The first time it opens, it asks which holidays the user gets (public, bank, or mercantile and Poya) and which day the week starts on. Days left, long weekends and alerts follow that choice. Holidays outside it are shown as an outline.
 - Themes: four colours, in light, dark or the same as the device.
-- Days left until the next public holiday.
+- Days left until the next holiday.
+- My leave: annual, casual and sick leave used and left each year. It is saved only in the browser, with a backup file. There is no field for a reason.
 - Alerts when the government announces an extra public holiday, for example for bad weather, or moves one. They are off at first and can be turned on in Settings.
 - Long weekends. A checkbox, off at first, also shows which leave days make a longer break. It counts Saturday and Sunday as days off and leaves out special holidays, because they may not cover everyone.
 
